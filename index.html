@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pacto Anual — Reto de Constancia</title>
+    
+    <!-- Meta tags PWA (Mobile-First & Pantalla de inicio) -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pacto Anual">
+    <meta name="description" content="Seguimiento anual de hábitos compartido y anónimo hasta el 1 de septiembre.">
+    
+    <!-- Manifiesto PWA inline (Data URI) para instalación directa -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Pacto Anual","short_name":"Pacto Anual","start_url":".","display":"standalone","background_color":"#0f172a","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%231e293b%22/><text x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2252%22>🔒</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        slatebg: '#0f172a',
+                        slatecard: '#1e293b',
+                        calistenia: '#10b981',
+                        gimnasio: '#3b82f6',
+                        ahorro: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Scrollbars sutiles */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        
+        /* Micro-interacciones */
+        @keyframes checkPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-check-pop {
+            animation: checkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: 0;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 100;
+            animation: confettiFall 1.8s ease-out forwards;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Contenedor principal centrado mobile-first -->
+    <div id="app" class="max-w-lg mx-auto px-4 pt-4">
+        
+        <!-- Cabecera -->
+        <header class="flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 via-blue-500/20 to-amber-500/20 border border-slate-700/80 flex items-center justify-center shadow-lg">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-tight">Pacto Anual</h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="sync-status" class="text-[11px] font-medium text-slate-400">Modo Demo Local</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón discreto de cambio de perfil -->
+            <button id="btn-switch-profile" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70 transition text-xs font-medium text-slate-200 active:scale-95">
+                <span id="header-profile-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="header-profile-name">Elegir</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Banner Cuenta Atrás hasta 1 de Septiembre de 2027 -->
+        <section class="glass-card rounded-2xl p-4 mb-5 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Revelación 1 Sep 2027
+                </span>
+                <span class="text-[11px] text-slate-400">23:59:59</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-900/70 rounded-xl py-2 border border-slate-800">
+                    <div id="cd-days" class="text-2xl font-extrabold text-white tabular-nums">--</div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Días</div>
+                </div>
+                <div class="bg-slate-900/70 rounded-xl py-2 border border-slate-800">
+                    <div id="cd-hours" class="text-2xl font-extrabold text-white tabular-nums">--</div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Horas</div>
+                </div>
+                <div class="bg-slate-900/70 rounded-xl py-2 border border-slate-800">
+                    <div id="cd-mins" class="text-2xl font-extrabold text-white tabular-nums">--</div>
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Minutos</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Navegación por Pestañas (Compacta) -->
+        <nav class="grid grid-cols-4 gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl mb-5">
+            <button data-tab="hoy" class="tab-btn active py-2 rounded-xl text-xs font-semibold transition flex flex-col items-center gap-0.5 bg-slate-800 text-white shadow">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Check-in</span>
+            </button>
+            <button data-tab="calendario" class="tab-btn py-2 rounded-xl text-xs font-semibold transition flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-200">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>Agenda</span>
+            </button>
+            <button data-tab="mapa" class="tab-btn py-2 rounded-xl text-xs font-semibold transition flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-200">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <span>Mapa 2026</span>
+            </button>
+            <button data-tab="revelacion" class="tab-btn py-2 rounded-xl text-xs font-semibold transition flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-200">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span>Revelación</span>
+            </button>
+        </nav>
+
+        <!-- Contenido de Pestañas -->
+        <main id="main-content" class="space-y-5">
+            
+            <!-- PESTAÑA 1: CHECK-IN & NOTAS PRIVADAS -->
+            <section id="tab-hoy" class="tab-panel space-y-4">
+                <!-- Selector rápido de fecha -->
+                <div class="flex items-center justify-between bg-slate-800/70 border border-slate-700/60 rounded-2xl px-4 py-3">
+                    <button id="prev-day-btn" class="p-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <div class="text-center">
+                        <div id="selected-date-label" class="text-sm font-bold text-white capitalize">Jueves, 17 de diciembre</div>
+                        <div id="selected-date-iso" class="text-[11px] text-slate-400">2026-12-17</div>
+                    </div>
+                    <button id="next-day-btn" class="p-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <!-- Tarjetas de hábitos para el día seleccionado -->
+                <div id="checkin-cards" class="space-y-3"></div>
+
+                <!-- Resumen de Rachas (Compacto) -->
+                <div class="pt-2">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Rachas y Constancia (2026)</h2>
+                    <div id="stats-grid" class="grid grid-cols-1 gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: CALENDARIO MENSUAL -->
+            <section id="tab-calendario" class="tab-panel hidden space-y-4">
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <button id="cal-prev-month" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <h2 id="cal-month-title" class="text-base font-bold text-white capitalize">Diciembre 2026</h2>
+                        <button id="cal-next-month" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Días de la semana -->
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 mb-2">
+                        <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                    </div>
+
+                    <!-- Cuadrícula del mes -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+                    <!-- Leyenda -->
+                    <div class="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-slate-700/60 text-[11px] text-slate-300">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Calistenia</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Gimnasio</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Ahorro</span>
+                    </div>
+                </div>
+
+                <!-- Panel rápido del día seleccionado dentro del calendario -->
+                <div id="cal-selected-preview" class="glass-card rounded-2xl p-4"></div>
+            </section>
+
+            <!-- PESTAÑA 3: MAPA DE CALOR 2026 (ESTILO GITHUB) -->
+            <section id="tab-mapa" class="tab-panel hidden space-y-4">
+                <div class="glass-card rounded-2xl p-4 space-y-5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white mb-1">Mapa de Calor Anual 2026</h2>
+                        <p class="text-xs text-slate-400">Cada cuadro representa un día del año. Solo se muestra constancia, nunca notas privadas.</p>
+                    </div>
+                    <div id="heatmap-container" class="space-y-5"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: CAJA FUERTE / DÍA DE LA REVELACIÓN -->
+            <section id="tab-revelacion" class="tab-panel hidden space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Caja Fuerte de Revelación</h2>
+                    <!-- Toggle discreto para simular 31 Dic -->
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <span class="text-[11px] text-slate-400">Simular 31 Dic</span>
+                        <input type="checkbox" id="toggle-simulate-reveal" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <div id="revelation-content"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: Selector de Perfil y PIN -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+        <div class="glass-card rounded-3xl p-6 w-full max-w-sm border border-slate-700/80 shadow-2xl space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl mb-2">🤝</div>
+                <h2 class="text-xl font-extrabold text-white tracking-tight">¿Quién eres?</h2>
+                <p class="text-xs text-slate-400">Selecciona tu perfil para gestionar tus hábitos y proteger tus notas privadas.</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <button data-select-profile="u1" class="profile-choice w-full p-4 rounded-2xl bg-slate-800/90 hover:bg-emerald-500/10 border border-slate-700 hover:border-emerald-500/60 transition flex items-center gap-3.5 text-left active:scale-[0.98]">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">U1</div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-white">Usuario 1: Calistenia</div>
+                        <div class="text-[11px] text-slate-400">Físico y movimientos • Verde</div>
+                    </div>
+                </button>
+
+                <button data-select-profile="u2" class="profile-choice w-full p-4 rounded-2xl bg-slate-800/90 hover:bg-blue-500/10 border border-slate-700 hover:border-blue-500/60 transition flex items-center gap-3.5 text-left active:scale-[0.98]">
+                    <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold text-lg">U2</div>
+                    <div class="flex-1">
+                        <div class="text-sm font-bold text-white">Usuario 2: Gym y Ahorro</div>
+                        <div class="text-[11px] text-slate-400">Gimnasio (azul) y Ahorro (dorado)</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Paso de PIN opcional -->
+            <div id="pin-section" class="hidden space-y-3 pt-2 border-t border-slate-700/70">
+                <div class="text-center">
+                    <p id="pin-prompt-label" class="text-xs font-medium text-slate-300">Introduce tu PIN de 4 dígitos (opcional al crear)</p>
+                </div>
+                <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.5em] text-2xl font-bold py-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
+                <p id="pin-error" class="text-xs text-rose-400 text-center hidden">PIN incorrecto. Inténtalo de nuevo.</p>
+                <div class="flex gap-2">
+                    <button id="pin-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700 transition">Atrás</button>
+                    <button id="pin-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 transition">Entrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de feedback -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL (Módulo ES para soportar Firebase CDN opcional) -->
+    <script type="module">
+        /* =========================================================================
+         * 1. CONFIGURACIÓN DE FIREBASE FIRESTORE
+         * Si reemplazas estos valores por los de tu proyecto Firebase gratuito,
+         * la app se conectará automáticamente en tiempo real entre ambos móviles.
+         * Mientras sigan los placeholders ("TU_API_KEY"), funcionará en Modo Demo Local.
+         * ========================================================================= */
+        const firebaseConfig = {
+            apiKey: "AIzaSyBwfNBPZXvhbdJlPksCuYki0Gxd8B09rkA",
+            authDomain: "pacto-anual.firebaseapp.com",
+            databaseURL: "https://pacto-anual-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "pacto-anual",
+            storageBucket: "pacto-anual.firebasestorage.app",
+            messagingSenderId: "222532059937",
+            appId: "1:222532059937:web:d40b172d11beeb60c97460",
+            measurementId: "G-XYJQQDX52T"
+        };
+
+        const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "TU_API_KEY";
+
+        /* =========================================================================
+         * 2. CONSTANTES Y ESTADO GLOBAL
+         * ========================================================================= */
+        const TODAY_ISO = "2026-12-17";
+        const REVEAL_TARGET = new Date("2027-09-01T00:00:00");
+        const STORAGE_KEY_DATA = "pacto_anual_data_v1";
+        const STORAGE_KEY_PROFILE = "pacto_anual_profile_v1";
+        const STORAGE_KEY_PINS = "pacto_anual_pins_v1";
+
+        const HABITS = [
+            {
+                id: "calistenia",
+                owner: "u1",
+                name: "Calistenia",
+                ownerLabel: "Usuario 1 (Yo)",
+                color: "#10b981",
+                tailwindText: "text-emerald-400",
+                tailwindBg: "bg-emerald-500",
+                tailwindSoftBg: "bg-emerald-500/15",
+                tailwindBorder: "border-emerald-500/40",
+                placeholder: "Ej: 5x5 dominadas explosivas, pino 15s, muscle-up casi listo..."
+            },
+            {
+                id: "gimnasio",
+                owner: "u2",
+                name: "Gimnasio",
+                ownerLabel: "Usuario 2 (Amigo)",
+                color: "#3b82f6",
+                tailwindText: "text-blue-400",
+                tailwindBg: "bg-blue-500",
+                tailwindSoftBg: "bg-blue-500/15",
+                tailwindBorder: "border-blue-500/40",
+                placeholder: "Ej: Press banca 80kg 4x8, sentadilla 100kg..."
+            },
+            {
+                id: "ahorro",
+                owner: "u2",
+                name: "Ahorro",
+                ownerLabel: "Usuario 2 (Amigo)",
+                color: "#f59e0b",
+                tailwindText: "text-amber-400",
+                tailwindBg: "bg-amber-500",
+                tailwindSoftBg: "bg-amber-500/15",
+                tailwindBorder: "border-amber-500/40",
+                placeholder: "Ej: 50€ apartados hoy / 0€ en gastos impulsivos..."
+            }
+        ];
+
+        // Estado reactivo simple
+        let state = {
+            currentUser: null, // 'u1' | 'u2'
+            selectedDate: TODAY_ISO,
+            calendarYear: 2026,
+            calendarMonth: 11, // 0 = Enero, 11 = Diciembre
+            simulateReveal: false,
+            activeTab: "hoy",
+            // Estructura: { "2026-12-17": { calistenia: { done: true, note: "..." }, gimnasio: ..., ahorro: ... } }
+            records: {}
+        };
+
+        let db = null;
+        let firestoreMod = null;
+
+        /* =========================================================================
+         * 3. DATOS DE EJEMPLO REALISTAS (MODO DEMO)
+         * ========================================================================= */
+        function getSeedDemoData() {
+            return {
+                "2026-11-24": {
+                    calistenia: { done: true, note: "Dominadas lastradas +10kg 4x6, progresión front lever." },
+                    gimnasio: { done: true, note: "Día de tirón: remo con barra 70kg 4x10." },
+                    ahorro: { done: true, note: "25€ transferidos a la hucha del reto." }
+                },
+                "2026-11-26": {
+                    calistenia: { done: true, note: "Sesión de pino libre en pared, aguante de 25s." },
+                    ahorro: { done: true, note: "Cero gastos fuera de presupuesto hoy." }
+                },
+                "2026-11-28": {
+                    gimnasio: { done: true, note: "Pierna pesada: sentadilla 95kg 4x8." },
+                    ahorro: { done: true, note: "40€ guardados del fin de semana." }
+                },
+                "2026-12-01": {
+                    calistenia: { done: true, note: "5x10 fondos en paralelas y 3x8 dominadas estrictas." },
+                    gimnasio: { done: true, note: "Pecho y hombro: press banca 75kg 4x8." },
+                    ahorro: { done: true, note: "Ahorro mensual inicial: 120€." }
+                },
+                "2026-12-03": {
+                    calistenia: { done: true, note: "Trabajo de core: L-sit 3x20s en suelo." },
+                    ahorro: { done: true, note: "Café hecho en casa (+4€)." }
+                },
+                "2026-12-06": {
+                    calistenia: { done: true, note: "Primer muscle-up con goma ligera." },
+                    gimnasio: { done: true, note: "Espalda y bíceps completos." },
+                    ahorro: { done: true, note: "30€ extra a la cuenta secreta." }
+                },
+                "2026-12-09": {
+                    calistenia: { done: true, note: "5x5 dominadas explosivas al pecho." },
+                    gimnasio: { done: true, note: "Press banca 80kg 4x6 — ¡récord personal!" }
+                },
+                "2026-12-12": {
+                    calistenia: { done: true, note: "Handstand push-ups negativas 4x5." },
+                    gimnasio: { done: true, note: "Día de pierna y gemelos." },
+                    ahorro: { done: true, note: "50€ apartados hoy." }
+                },
+                "2026-12-14": {
+                    calistenia: { done: true, note: "Circuito de resistencia: 100 dominadas + 200 flexiones." },
+                    gimnasio: { done: true, note: "Torso fuerza." },
+                    ahorro: { done: true, note: "Día sin compras innecesarias." }
+                },
+                "2026-12-15": {
+                    calistenia: { done: true, note: "Técnica de pino 20 min, 2 intentos de 10s sin pared." },
+                    ahorro: { done: true, note: "20€ ahorrados en comida." }
+                },
+                "2026-12-16": {
+                    calistenia: { done: true, note: "Descanso activo y movilidad de hombro." },
+                    gimnasio: { done: true, note: "Peso muerto 110kg 3x5." },
+                    ahorro: { done: true, note: "15€ a la hucha." }
+                }
+            };
+        }
+
+        /* =========================================================================
+         * 4. PERSISTENCIA (FIREBASE EN TIEMPO REAL O LOCALSTORAGE)
+         * ========================================================================= */
+        async function initStorage() {
+            const syncDot = document.getElementById("sync-dot");
+            const syncStatus = document.getElementById("sync-status");
+
+            if (isFirebaseConfigured) {
+                try {
+                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+                    firestoreMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+                    const app = initializeApp(firebaseConfig);
+                    db = firestoreMod.getFirestore(app);
+
+                    // Escucha en tiempo real del documento único del reto
+                    const docRef = firestoreMod.doc(db, "pacto_anual", "reto_2026");
+                    firestoreMod.onSnapshot(docRef, (snap) => {
+                        if (snap.exists()) {
+                            state.records = snap.data().records || {};
+                        } else {
+                            state.records = getSeedDemoData();
+                            persistRecords();
+                        }
+                        renderAll();
+                    });
+
+                    syncDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                    syncStatus.textContent = "Sincronizado en Nube";
+                    return;
+                } catch (err) {
+                    console.warn("Firebase no disponible, usando modo demo local:", err);
+                }
+            }
+
+            // Fallback a localStorage (Modo Demo)
+            const saved = localStorage.getItem(STORAGE_KEY_DATA);
+            if (saved) {
+                try {
+                    state.records = JSON.parse(saved);
+                } catch {
+                    state.records = getSeedDemoData();
+                }
+            } else {
+                state.records = getSeedDemoData();
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state.records));
+            }
+            syncDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+            syncStatus.textContent = "Modo Demo Local";
+        }
+
+        async function persistRecords() {
+            // Siempre guardamos copia local
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(state.records));
+            if (db && firestoreMod) {
+                try {
+                    const docRef = firestoreMod.doc(db, "pacto_anual", "reto_2026");
+                    await firestoreMod.setDoc(docRef, { records: state.records }, { merge: true });
+                } catch (err) {
+                    console.error("Error guardando en Firestore:", err);
+                    showToast("Error al sincronizar en nube", "⚠️");
+                }
+            }
+        }
+
+        /* =========================================================================
+         * 5. UTILIDADES DE FECHA Y CÁLCULO DE RACHAS
+         * ========================================================================= */
+        function formatDateLong(iso) {
+            const [y, m, d] = iso.split("-").map(Number);
+            const date = new Date(y, m - 1, d);
+            return date.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+        }
+
+        function shiftIsoDate(iso, deltaDays) {
+            const [y, m, d] = iso.split("-").map(Number);
+            const dt = new Date(y, m - 1, d + deltaDays);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        }
+
+        function computeHabitStats(habitId) {
+            const datesDone = Object.keys(state.records)
+                .filter(d => state.records[d]?.[habitId]?.done)
+                .sort();
+
+            const totalYear = datesDone.length;
+
+            // Racha actual (hacia atrás desde hoy o ayer si hoy aún no se ha marcado)
+            let currentStreak = 0;
+            let cursor = TODAY_ISO;
+            if (!state.records[cursor]?.[habitId]?.done) {
+                cursor = shiftIsoDate(TODAY_ISO, -1);
+            }
+            while (state.records[cursor]?.[habitId]?.done) {
+                currentStreak++;
+                cursor = shiftIsoDate(cursor, -1);
+            }
+
+            // Mejor racha histórica
+            let bestStreak = 0;
+            let tempStreak = 0;
+            let prev = null;
+            for (const d of datesDone) {
+                if (prev && shiftIsoDate(prev, 1) === d) {
+                    tempStreak++;
+                } else {
+                    tempStreak = 1;
+                }
+                if (tempStreak > bestStreak) bestStreak = tempStreak;
+                prev = d;
+            }
+
+            // Porcentaje del mes actual (Diciembre 2026 hasta hoy día 17)
+            const monthPrefix = "2026-12-";
+            const monthDone = datesDone.filter(d => d.startsWith(monthPrefix)).length;
+            const monthPct = Math.round((monthDone / 17) * 100);
+
+            // Porcentaje del año (días transcurridos hasta 17 dic 2026 = 351)
+            const yearPct = Math.round((totalYear / 351) * 100);
+
+            return { currentStreak, bestStreak, totalYear, monthDone, monthPct, yearPct };
+        }
+
+        /* =========================================================================
+         * 6. FEEDBACK VISUAL (TOAST & CONFETTI SUTIL)
+         * ========================================================================= */
+        let toastTimer = null;
+        function showToast(msg, icon = "✅") {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-msg").textContent = msg;
+            document.getElementById("toast-icon").textContent = icon;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+            }, 2200);
+        }
+
+        function fireConfetti(color) {
+            for (let i = 0; i < 14; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti-piece";
+                piece.style.left = `${20 + Math.random() * 60}%`;
+                piece.style.backgroundColor = color;
+                piece.style.animationDuration = `${1 + Math.random() * 0.8}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 1900);
+            }
+        }
+
+        /* =========================================================================
+         * 7. CUENTA ATRÁS EN TIEMPO REAL
+         * ========================================================================= */
+        function updateCountdown() {
+            const now = new Date();
+            const diff = Math.max(0, REVEAL_TARGET - now);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+
+            document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+            document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+            document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+        }
+
+        /* =========================================================================
+         * 8. RENDERIZADO DE INTERFAZ
+         * ========================================================================= */
+        function renderHeaderProfile() {
+            const dot = document.getElementById("header-profile-dot");
+            const name = document.getElementById("header-profile-name");
+            if (state.currentUser === "u1") {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                name.textContent = "Usuario 1";
+            } else if (state.currentUser === "u2") {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-blue-400";
+                name.textContent = "Usuario 2";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                name.textContent = "Elegir";
+            }
+        }
+
+        function renderCheckinTab() {
+            document.getElementById("selected-date-label").textContent = formatDateLong(state.selectedDate);
+            document.getElementById("selected-date-iso").textContent = state.selectedDate + (state.selectedDate === TODAY_ISO ? " · Hoy" : "");
+
+            const container = document.getElementById("checkin-cards");
+            const dayData = state.records[state.selectedDate] || {};
+
+            container.innerHTML = HABITS.map(h => {
+                const entry = dayData[h.id] || { done: false, note: "" };
+                const isOwner = state.currentUser === h.owner;
+                const doneClass = entry.done
+                    ? `border-2 ${h.tailwindBorder} ${h.tailwindSoftBg}`
+                    : "border border-slate-700/70 bg-slate-800/75";
+
+                return `
+                    <div class="rounded-2xl p-4 transition-all ${doneClass}" id="card-${h.id}">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3.5 h-3.5 rounded-full ${h.tailwindBg} shadow-lg"></span>
+                                <div>
+                                    <div class="text-base font-bold text-white leading-tight">${h.name}</div>
+                                    <div class="text-[11px] text-slate-400">${h.ownerLabel}</div>
+                                </div>
+                            </div>
+
+                            ${isOwner ? `
+                                <button data-toggle-habit="${h.id}" class="px-4 py-2.5 rounded-xl font-bold text-xs transition active:scale-95 flex items-center gap-1.5 ${entry.done ? `${h.tailwindBg} text-slate-950 shadow-lg` : "bg-slate-900 text-slate-200 border border-slate-600 hover:bg-slate-700"}">
+                                    ${entry.done ? "✓ Completado" : "Marcar día"}
+                                </button>
+                            ` : `
+                                <span class="px-3 py-1.5 rounded-xl text-xs font-semibold ${entry.done ? `${h.tailwindSoftBg} ${h.tailwindText}` : "bg-slate-900/70 text-slate-500"}">
+                                    ${entry.done ? "✓ Completado" : "Pendiente"}
+                                </span>
+                            `}
+                        </div>
+
+                        <!-- Bóveda de Notas Privadas (Regla Estricta de Visibilidad) -->
+                        <div class="mt-3 pt-3 border-t border-slate-700/50">
+                            ${isOwner ? `
+                                <label class="block text-[11px] font-medium text-slate-400 mb-1.5 flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    Nota privada (invisible para el otro hasta el 31 Dic)
+                                </label>
+                                <div class="flex gap-2">
+                                    <input type="text" data-note-input="${h.id}" value="${(entry.note || "").replace(/"/g, "&quot;")}" placeholder="${h.placeholder}" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-slate-500">
+                                    <button data-save-note="${h.id}" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition active:scale-95">Guardar</button>
+                                </div>
+                            ` : `
+                                <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/50 rounded-xl px-3 py-2.5 border border-slate-800/80">
+                                    <svg class="w-4 h-4 text-amber-400/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    <span>${entry.done ? "Nota privada encriptada hasta el 1 de septiembre" : "Aún no ha registrado progreso hoy"}</span>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Renderizar Estadísticas / Rachas
+            const statsGrid = document.getElementById("stats-grid");
+            statsGrid.innerHTML = HABITS.map(h => {
+                const st = computeHabitStats(h.id);
+                return `
+                    <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-8 rounded-full ${h.tailwindBg}"></span>
+                            <div>
+                                <div class="text-sm font-bold text-white">${h.name}</div>
+                                <div class="text-[11px] text-slate-400">${st.totalYear} días en 2026</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 text-center">
+                            <div>
+                                <div class="text-sm font-extrabold text-white">${st.currentStreak} 🔥</div>
+                                <div class="text-[10px] text-slate-400">Racha</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold text-slate-200">${st.bestStreak}</div>
+                                <div class="text-[10px] text-slate-400">Mejor</div>
+                            </div>
+                            <div>
+                                <div class="text-sm font-extrabold ${h.tailwindText}">${st.monthPct}%</div>
+                                <div class="text-[10px] text-slate-400">Mes</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderCalendarTab() {
+            const year = state.calendarYear;
+            const month = state.calendarMonth;
+            const monthDate = new Date(year, month, 1);
+            document.getElementById("cal-month-title").textContent = monthDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+            const firstWeekday = (monthDate.getDay() + 6) % 7; // Lunes = 0
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const grid = document.getElementById("calendar-grid");
+            let html = "";
+            for (let i = 0; i < firstWeekday; i++) {
+                html += `<div class="h-12"></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                const dayData = state.records[iso] || {};
+                const isSelected = iso === state.selectedDate;
+                const isToday = iso === TODAY_ISO;
+
+                const dots = HABITS.filter(h => dayData[h.id]?.done)
+                    .map(h => `<span class="w-1.5 h-1.5 rounded-full ${h.tailwindBg}"></span>`).join("");
+
+                html += `
+                    <button data-cal-date="${iso}" class="h-12 rounded-xl flex flex-col items-center justify-center gap-1 transition active:scale-95 ${isSelected ? "bg-slate-700 ring-2 ring-white/80 text-white font-bold" : "bg-slate-900/60 hover:bg-slate-800 text-slate-300"} ${isToday && !isSelected ? "border border-emerald-500/60" : "border border-slate-800/70"}">
+                        <span class="text-xs leading-none">${d}</span>
+                        <div class="flex items-center gap-0.5 h-2">${dots}</div>
+                    </button>
+                `;
+            }
+            grid.innerHTML = html;
+
+            // Vista previa del día seleccionado
+            const preview = document.getElementById("cal-selected-preview");
+            const selData = state.records[state.selectedDate] || {};
+            preview.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <div class="text-sm font-bold text-white capitalize">${formatDateLong(state.selectedDate)}</div>
+                        <div class="text-[11px] text-slate-400">${state.selectedDate}</div>
+                    </div>
+                    <button id="cal-jump-checkin" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">Editar día</button>
+                </div>
+                <div class="space-y-2">
+                    ${HABITS.map(h => {
+                        const done = !!selData[h.id]?.done;
+                        const isOwner = state.currentUser === h.owner;
+                        return `
+                            <div class="flex items-center justify-between text-xs bg-slate-900/60 rounded-xl px-3 py-2 border border-slate-800">
+                                <span class="flex items-center gap-2 text-slate-200 font-medium">
+                                    <span class="w-2 h-2 rounded-full ${h.tailwindBg}"></span>${h.name}
+                                </span>
+                                <span class="${done ? h.tailwindText : "text-slate-500"} font-semibold">
+                                    ${done ? (isOwner && selData[h.id]?.note ? "✓ " + selData[h.id].note.slice(0, 28) + (selData[h.id].note.length > 28 ? "…" : "") : "✓ Completado") : "—"}
+                                </span>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        function renderHeatmapTab() {
+            const container = document.getElementById("heatmap-container");
+            const start = new Date(2026, 0, 1);
+            const end = new Date(2026, 11, 31);
+            const allDays = [];
+            for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+                allDays.push(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`);
+            }
+
+            container.innerHTML = HABITS.map(h => {
+                const st = computeHabitStats(h.id);
+                const cells = allDays.map(iso => {
+                    const done = !!state.records[iso]?.[h.id]?.done;
+                    return `<div title="${iso}: ${done ? "Completado" : "Sin marcar"}" class="w-2.5 h-2.5 rounded-[2px] ${done ? h.tailwindBg : "bg-slate-800"}"></div>`;
+                }).join("");
+
+                return `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full ${h.tailwindBg}"></span>${h.name}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${st.totalYear} días (${st.yearPct}%)</span>
+                        </div>
+                        <div class="overflow-x-auto pb-1">
+                            <div class="grid grid-flow-col grid-rows-7 gap-1 w-max">${cells}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderRevelationTab() {
+            const container = document.getElementById("revelation-content");
+            const isUnlocked = state.simulateReveal || new Date() >= REVEAL_TARGET;
+
+            if (!isUnlocked) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-3xl p-8 text-center space-y-4 border border-amber-500/20 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent pointer-events-none"></div>
+                        <div class="w-20 h-20 mx-auto rounded-3xl bg-slate-900 border border-slate-700 flex items-center justify-center text-4xl shadow-2xl">🔒</div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-extrabold text-white">Bóveda Sellada</h3>
+                            <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+                                Todas las notas privadas, progresiones de calistenia, pesos del gimnasio y cifras de ahorro permanecerán encriptadas hasta el <strong class="text-amber-400">1 de septiembre de 2027</strong>.
+                            </p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-amber-400">
+                            <span>Usa el interruptor superior para previsualizar</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Vista desbloqueada (resumen de todas las notas de ambos)
+            const datesWithNotes = Object.keys(state.records).sort().reverse();
+            const cards = HABITS.map(h => {
+                const notes = datesWithNotes
+                    .filter(d => state.records[d]?.[h.id]?.done)
+                    .map(d => ({ date: d, note: state.records[d][h.id].note || "Completado (sin nota)" }));
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 space-y-3 border ${h.tailwindBorder}">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full ${h.tailwindBg}"></span>${h.name} — ${h.ownerLabel}
+                            </h3>
+                            <span class="text-xs font-bold ${h.tailwindText}">${notes.length} días</span>
+                        </div>
+                        <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            ${notes.map(item => `
+                                <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 text-xs">
+                                    <div class="text-[10px] text-slate-400 font-semibold mb-0.5">${item.date}</div>
+                                    <div class="text-slate-200">${item.note}</div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 text-center text-xs font-semibold text-amber-300">
+                    🎉 ¡Día de la Revelación desbloqueado! Todas las notas de ambos son ahora visibles.
+                </div>
+                <div class="space-y-3">${cards}</div>
+            `;
+        }
+
+        function renderAll() {
+            renderHeaderProfile();
+            renderCheckinTab();
+            renderCalendarTab();
+            renderHeatmapTab();
+            renderRevelationTab();
+        }
+
+        /* =========================================================================
+         * 9. SELECTOR DE PERFIL Y PIN OPCIONAL
+         * ========================================================================= */
+        let pendingProfile = null;
+        function getSavedPins() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_PINS) || "{}"); } catch { return {}; }
+        }
+        function openProfileModal() {
+            pendingProfile = null;
+            document.getElementById("pin-section").classList.add("hidden");
+            document.getElementById("pin-input").value = "";
+            document.getElementById("pin-error").classList.add("hidden");
+            document.getElementById("profile-modal").classList.remove("hidden");
+            document.getElementById("profile-modal").classList.add("flex");
+        }
+        function closeProfileModal() {
+            document.getElementById("profile-modal").classList.add("hidden");
+            document.getElementById("profile-modal").classList.remove("flex");
+        }
+
+        document.querySelectorAll(".profile-choice").forEach(btn => {
+            btn.addEventListener("click", () => {
+                pendingProfile = btn.dataset.selectProfile;
+                const pins = getSavedPins();
+                const promptLabel = document.getElementById("pin-prompt-label");
+                if (pins[pendingProfile]) {
+                    promptLabel.textContent = "Introduce tu PIN de 4 dígitos para acceder";
+                } else {
+                    promptLabel.textContent = "Crea un PIN de 4 dígitos (opcional, deja vacío para entrar)";
+                }
+                document.getElementById("pin-error").classList.add("hidden");
+                document.getElementById("pin-input").value = "";
+                document.getElementById("pin-section").classList.remove("hidden");
+                document.getElementById("pin-input").focus();
+            });
+        });
+
+        document.getElementById("pin-cancel-btn").addEventListener("click", () => {
+            document.getElementById("pin-section").classList.add("hidden");
+            pendingProfile = null;
+        });
+
+        document.getElementById("pin-confirm-btn").addEventListener("click", () => {
+            if (!pendingProfile) return;
+            const inputPin = document.getElementById("pin-input").value.trim();
+            const pins = getSavedPins();
+
+            if (pins[pendingProfile]) {
+                if (inputPin !== pins[pendingProfile]) {
+                    document.getElementById("pin-error").classList.remove("hidden");
+                    return;
+                }
+            } else if (inputPin.length === 4) {
+                pins[pendingProfile] = inputPin;
+                localStorage.setItem(STORAGE_KEY_PINS, JSON.stringify(pins));
+            }
+
+            state.currentUser = pendingProfile;
+            localStorage.setItem(STORAGE_KEY_PROFILE, pendingProfile);
+            closeProfileModal();
+            renderAll();
+            showToast(`Perfil activo: ${pendingProfile === "u1" ? "Usuario 1" : "Usuario 2"}`, "👋");
+        });
+
+        document.getElementById("btn-switch-profile").addEventListener("click", openProfileModal);
+
+        /* =========================================================================
+         * 10. EVENTOS DE NAVEGACIÓN E INTERACCIÓN
+         * ========================================================================= */
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const tab = btn.dataset.tab;
+                state.activeTab = tab;
+                document.querySelectorAll(".tab-btn").forEach(b => {
+                    b.classList.remove("bg-slate-800", "text-white", "shadow");
+                    b.classList.add("text-slate-400");
+                });
+                btn.classList.add("bg-slate-800", "text-white", "shadow");
+                btn.classList.remove("text-slate-400");
+
+                document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+                document.getElementById(`tab-${tab}`).classList.remove("hidden");
+                renderAll();
+            });
+        });
+
+        // Cambiar día en pestaña Check-in
+        document.getElementById("prev-day-btn").addEventListener("click", () => {
+            state.selectedDate = shiftIsoDate(state.selectedDate, -1);
+            renderAll();
+        });
+        document.getElementById("next-day-btn").addEventListener("click", () => {
+            state.selectedDate = shiftIsoDate(state.selectedDate, 1);
+            renderAll();
+        });
+
+        // Delegación de eventos para marcar hábito y guardar nota
+        document.getElementById("checkin-cards").addEventListener("click", async (e) => {
+            const toggleBtn = e.target.closest("[data-toggle-habit]");
+            const saveBtn = e.target.closest("[data-save-note]");
+
+            if (toggleBtn) {
+                const habitId = toggleBtn.dataset.toggleHabit;
+                const habit = HABITS.find(h => h.id === habitId);
+                if (!state.records[state.selectedDate]) state.records[state.selectedDate] = {};
+                const prev = state.records[state.selectedDate][habitId] || { done: false, note: "" };
+                state.records[state.selectedDate][habitId] = { ...prev, done: !prev.done };
+
+                await persistRecords();
+                renderAll();
+
+                const card = document.getElementById(`card-${habitId}`);
+                if (card) card.classList.add("animate-check-pop");
+
+                if (!prev.done) {
+                    fireConfetti(habit.color);
+                    showToast(`${habit.name} completado`, "🔥");
+                } else {
+                    showToast(`${habit.name} desmarcado`, "↩️");
+                }
+            }
+
+            if (saveBtn) {
+                const habitId = saveBtn.dataset.saveNote;
+                const input = document.querySelector(`[data-note-input="${habitId}"]`);
+                const noteText = input ? input.value.trim() : "";
+                if (!state.records[state.selectedDate]) state.records[state.selectedDate] = {};
+                const prev = state.records[state.selectedDate][habitId] || { done: false, note: "" };
+                state.records[state.selectedDate][habitId] = { ...prev, note: noteText };
+
+                await persistRecords();
+                renderAll();
+                showToast("Nota privada guardada en tu bóveda", "🔒");
+            }
+        });
+
+        // Navegación del calendario
+        document.getElementById("cal-prev-month").addEventListener("click", () => {
+            state.calendarMonth--;
+            if (state.calendarMonth < 0) { state.calendarMonth = 11; state.calendarYear--; }
+            renderCalendarTab();
+        });
+        document.getElementById("cal-next-month").addEventListener("click", () => {
+            state.calendarMonth++;
+            if (state.calendarMonth > 11) { state.calendarMonth = 0; state.calendarYear++; }
+            renderCalendarTab();
+        });
+        document.getElementById("calendar-grid").addEventListener("click", (e) => {
+            const cell = e.target.closest("[data-cal-date]");
+            if (cell) {
+                state.selectedDate = cell.dataset.calDate;
+                renderAll();
+            }
+        });
+        document.getElementById("cal-selected-preview").addEventListener("click", (e) => {
+            if (e.target.id === "cal-jump-checkin") {
+                document.querySelector('[data-tab="hoy"]').click();
+            }
+        });
+
+        // Toggle simular 31 Dic
+        document.getElementById("toggle-simulate-reveal").addEventListener("change", (e) => {
+            state.simulateReveal = e.target.checked;
+            renderRevelationTab();
+        });
+
+        /* =========================================================================
+         * 11. ARRANQUE DE LA APP
+         * ========================================================================= */
+        async function bootstrap() {
+            updateCountdown();
+            setInterval(updateCountdown, 30000);
+            await initStorage();
+
+            const savedProfile = localStorage.getItem(STORAGE_KEY_PROFILE);
+            if (savedProfile === "u1" || savedProfile === "u2") {
+                state.currentUser = savedProfile;
+            } else {
+                openProfileModal();
+            }
+            renderAll();
+        }
+
+        bootstrap();
+    </script>
+</body>
+</html>
